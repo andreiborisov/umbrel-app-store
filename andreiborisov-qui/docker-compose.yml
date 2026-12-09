@@ -1,0 +1,25 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: andreiborisov-qui_web_1
+      APP_PORT: 7476
+      # API-key clients and qui's qBittorrent client proxy (/proxy/<key>) can't send
+      # the Umbrel login cookie; qui authenticates them itself. First-run account
+      # setup and password login (/api/auth/*) stay behind Umbrel login.
+      PROXY_AUTH_WHITELIST: "/api/*,/proxy/*"
+      PROXY_AUTH_BLACKLIST: "/api/auth/*"
+
+  web:
+    image: ghcr.io/autobrr/qui:v1.37.0@sha256:73e662791712a01dd1f7565b21792a406e3478f7257937e9e0bb110614cc4075
+    user: "1000:1000"
+    # Reaps child processes started by qui's External Programs feature
+    init: true
+    restart: on-failure
+    # qui waits up to 10s on shutdown; leave SQLite room to close cleanly
+    stop_grace_period: 30s
+    environment:
+      # umbrelOS installs qui updates from the app store
+      QUI__DISABLE_SELF_UPDATE: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads

@@ -1,0 +1,61 @@
+manifestVersion: 1
+id: andreiborisov-qui
+storage:
+  dataRoot: data
+folderAccess:
+  # This exact id keeps users' existing Downloads choice
+  - id: umbrel-downloads
+    name: Downloads
+    note: qBittorrent's download folder, available in qui at /downloads. Turn on Local Filesystem Access for the instance in qui to use orphan scan, cross-seed hardlinks and MediaInfo.
+    mounts:
+      - service: web
+        targetPath: /downloads
+category: media
+name: qui
+version: "1.37.0"
+tagline: A fast, modern web UI for qBittorrent
+icon: https://raw.githubusercontent.com/autobrr/qui/v1.37.0/web/public/icon.png
+description: >-
+  qui is a fast web interface for qBittorrent from the team behind autobrr.
+  Manage one or many qBittorrent instances from a single responsive dashboard that stays quick even with tens of thousands of torrents.
+
+
+  Beyond everyday torrent management, qui automates the chores: cross-seed across trackers, rule-based automations, orphan file cleanup, tracker reannounce, RSS, backups and statistics.
+  Its built-in client proxy lets autobrr, Sonarr, Radarr and other tools talk to qBittorrent through qui without sharing your qBittorrent password.
+
+
+  🛠️ SET-UP INSTRUCTIONS
+
+
+  - On first launch, create your qui account.
+
+  - Add Umbrel's qBittorrent as an instance with the host http://qbittorrent_server_1:8080 and your qBittorrent username and password (admin / adminadmin unless you changed it).
+
+  - Your Umbrel Downloads folder is available in qui at /downloads, the same path qBittorrent uses. Turn on Local Filesystem Access in the instance settings to use orphan scan, cross-seed hardlinks and MediaInfo.
+
+  - Other apps on your Umbrel, such as autobrr, Sonarr and Radarr, can reach qui at http://andreiborisov-qui_web_1:7476 for the client proxy or cross-seed webhooks.
+releaseNotes: ""
+
+developer: autobrr
+website: https://getqui.com
+dependencies:
+  - qbittorrent
+repo: https://github.com/autobrr/qui
+support: https://github.com/autobrr/qui/issues
+
+port: 7476
+gallery:
+  - https://raw.githubusercontent.com/autobrr/qui/v1.37.0/documentation/static/img/qui-hero.webp
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+permissions:
+  - STORAGE_DOWNLOADS
+backupIgnore:
+  # Re-downloadable peer client logos. tracker-icons/ stays in backups because users can add icons there.
+  - data/config/peer-client-icons/*
+
+submitter: Andrei Borisov
+submission: https://github.com/andreiborisov/umbrel-app-store
