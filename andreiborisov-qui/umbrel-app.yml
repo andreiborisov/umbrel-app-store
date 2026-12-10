@@ -12,7 +12,7 @@ folderAccess:
         targetPath: /downloads
 category: media
 name: qui
-version: "1.37.0"
+version: "1.37.0-patch.1"
 tagline: A fast, modern web UI for qBittorrent
 icon: https://raw.githubusercontent.com/autobrr/qui/v1.37.0/web/public/icon.png
 description: >-
@@ -29,17 +29,21 @@ description: >-
 
   - On first launch, create your qui account.
 
-  - Add Umbrel's qBittorrent as an instance with the host http://qbittorrent_server_1:8080 and your qBittorrent username and password (admin / adminadmin unless you changed it).
+  - qui uses qBittorrent from this app store, which accepts incoming peer connections. Add it as an instance with the host http://qbittorrent_server_1:8080 and your qBittorrent username and password (admin / adminadmin unless you changed it).
 
   - Your Umbrel Downloads folder is available in qui at /downloads, the same path qBittorrent uses. Turn on Local Filesystem Access in the instance settings to use orphan scan, cross-seed hardlinks and MediaInfo.
 
   - Other apps on your Umbrel, such as autobrr, Sonarr and Radarr, can reach qui at http://andreiborisov-qui_web_1:7476 for the client proxy or cross-seed webhooks.
-releaseNotes: ""
+releaseNotes: >-
+  qui now uses qBittorrent from this app store instead of Umbrel's qBittorrent app. It's the same app with incoming peer connections enabled on port 53187.
+
+
+  After updating, uninstall Umbrel's qBittorrent app and install qBittorrent from this app store. Torrents and settings aren't carried over. Your qui instance keeps working at http://qbittorrent_server_1:8080, so there's nothing to change in qui.
 
 developer: autobrr
 website: https://getqui.com
 dependencies:
-  - qbittorrent
+  - andreiborisov-qbittorrent
 repo: https://github.com/autobrr/qui
 support: https://github.com/autobrr/qui/issues
 
