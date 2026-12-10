@@ -1,0 +1,60 @@
+manifestVersion: 1
+id: andreiborisov-qbittorrent
+storage:
+  dataRoot: data
+category: networking
+name: qBittorrent
+version: "5.3.1"
+tagline: Free and reliable P2P Bittorrent client
+icon: https://getumbrel.github.io/umbrel-apps-gallery/qbittorrent/icon.svg
+description: >-
+  qBittorrent is an open-source software alternative to µTorrent. It's designed to meet the needs of most users while using as little CPU and memory as possible.
+
+
+  This is Umbrel's qBittorrent app with incoming peer connections on port 53187, so you can connect to more peers and trackers that prefer active connections. Install it instead of Umbrel's qBittorrent app, not alongside it: uninstall Umbrel's qBittorrent first. Torrents and settings from Umbrel's qBittorrent aren't carried over.
+
+
+  🛠️ SET-UP INSTRUCTIONS
+
+
+  qBittorrent on umbrelOS is set up to work without any additional configuration needed. It will automatically be connected to dependent apps like Radarr, Sonarr, Lidarr, Readarr, and Prowlarr. Simply install additional media apps from the Umbrel App Store, and everything will work seamlessly together.
+
+
+  Some additional tips:
+
+
+  - Please make sure that you do not change the default download path in the app settings. It should remain set to "/downloads" to ensure that your downloads show up in your main Umbrel downloads folder.
+
+  - It is recommended to change the default password for the app after installation.
+
+  - To accept incoming connections from peers, forward port 53187 (TCP and UDP) on your router to your Umbrel. Keep the listening port in Tools → Options → Connection set to 53187, as that's the only port qBittorrent can be reached on.
+
+  - Other apps on your Umbrel can reach qBittorrent at http://qbittorrent_server_1:8080, the same address as Umbrel's qBittorrent app.
+
+  - This app comes bundled with two alternative Web UI's: VueTorrent and Nightwalker. To enable them, navigate to tools --> options --> Web UI and select "Use alternative Web UI". In the "Files location" field, enter "/app/vuetorrent" for VueTorrent or "/app/nightwalker" for Nightwalker and then click "Save".
+
+
+  ⚠️ qBittorrent downloads torrents over the Clearnet, not Tor.
+releaseNotes: ""
+
+developer: qBittorrent
+website: https://qbittorrent.org/
+dependencies: []
+repo: https://github.com/qBittorrent/qBittorrent
+support: https://github.com/qBittorrent/qBittorrent/issues
+
+port: 8094
+gallery:
+  - https://getumbrel.github.io/umbrel-apps-gallery/qbittorrent/1.webp
+  - https://getumbrel.github.io/umbrel-apps-gallery/qbittorrent/2.webp
+  - https://getumbrel.github.io/umbrel-apps-gallery/qbittorrent/3.webp
+path: ""
+
+defaultUsername: "admin"
+defaultPassword: "adminadmin"
+
+permissions:
+  - STORAGE_DOWNLOADS
+
+submitter: Andrei Borisov
+submission: https://github.com/andreiborisov/umbrel-app-store

@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "inside ${APP_ID}/hooks/post-start"
+
+# On first start, this script configures qBittorrent the way Umbrel's qBittorrent app does:
+# 1. Sets the torrent listening port to the port published in docker-compose.yml so that qBittorrent can accept incoming peer connections.
+# 2. Sets the default download path to /downloads, the Umbrel Downloads folder.
+# 3. Sets the default password to 'adminadmin' if it hasn't been set yet, so users don't need the temporary password from the container logs.
+# 4. Trusts the umbrel_main_network subnet for reverse proxy headers and as an auth bypass, so apps like Radarr/Sonarr can be configured automatically.
+
+# A flag file marks qBittorrent as configured. After that the script makes no changes, so users can modify qBittorrent's settings freely.
+
+APP_DIR="${APP_DATA_DIR:-$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")}"
+DATA_DIR="${APP_DATA_ROOT:-${APP_DIR}/data}"
+QBITTORRENT_CONF_FILE="${DATA_DIR}/config/config/qBittorrent.conf"
+CONFIGURED_FLAG="${APP_DIR}/HAS_BEEN_CONFIGURED_BY_UMBREL"
+# Must match the peer port published by the server service in docker-compose.yml
+QBITTORRENT_LISTENING_PORT=53187
+UMBREL_SUBNET="10.21.0.0/16"
+
+if [[ -f "${CONFIGURED_FLAG}" ]]; then
+	echo "qBittorrent has already been configured."
+	exit
+fi
+
+echo "Waiting up to 30 seconds for qBittorrent.conf file to exist..."
+for attempt in $(seq 1 300); do
+	if [[ -f "${QBITTORRENT_CONF_FILE}" ]]; then
+		echo "qBittorrent.conf file exists"
+		break
+	fi
+	sleep 0.1
+done
+
+if [[ ! -f "${QBITTORRENT_CONF_FILE}" ]]; then
+	echo "qBittorrent.conf was never created. Something is likely wrong with the qBittorrent app."
+	exit
+fi
+
+# Wait to be extra sure the file is fully written by the qBittorrent service
+echo "Waiting 5 seconds for qBittorrent.conf file to be fully written..."
+sleep 5
+
+ensure_section() {
+	local section="$1"
+	if ! grep --quiet "^\[${section}\]$" "${QBITTORRENT_CONF_FILE}"; then
+		echo "[${section}] section does not exist in qBittorrent.conf. Creating it."
+		printf '\n[%s]\n' "${section}" >> "${QBITTORRENT_CONF_FILE}"
+	fi
+}
+
+# set_key <section> <key> <value>: replaces the key's value, or adds the key to the section.
+# Keys are matched literally; a backslash in the key is a literal backslash, as in Session\Port.
+set_key() {
+	local section="$1" key="$2" value="$3"
+	local key_pattern="${key//\\/\\\\}"
+	local line="${key_pattern}=${value//\\/\\\\}"
+	echo "Setting ${key}=${value} in qBittorrent.conf"
+	line="${line//|/\\|}"
+	if grep --quiet "^${key_pattern}=" "${QBITTORRENT_CONF_FILE}"; then
+		sed -i "s|^${key_pattern}=.*|${line}|" "${QBITTORRENT_CONF_FILE}"
+	else
+		sed -i "/^\[${section}\]$/a ${line}" "${QBITTORRENT_CONF_FILE}"
+	fi
+}
+
+if "${UMBREL_ROOT}/scripts/app" compose "${APP_ID}" stop server; then
+	echo "qBittorrent stopped successfully."
+else
+	echo "Failed to run stop command because we were sent here from the post-start hook. This is expected behavior. Continuing"
+fi
+
+ensure_section BitTorrent
+
+# qBittorrent picks a random listening port on first start, but only the port published
+# in docker-compose.yml is reachable from outside the container. Changing the port in
+# qBittorrent's settings afterwards stops incoming connections from working.
+set_key BitTorrent 'Session\Port' "${QBITTORRENT_LISTENING_PORT}"
+set_key BitTorrent 'Session\DefaultSavePath' /downloads
+
+# qBittorrent 5.3 stores Web UI settings in [WebUI] without the WebUI\ prefix
+ensure_section WebUI
+
+# Reverse proxy support makes qBittorrent check the real client IP from X-Forwarded-For
+# against AuthSubnetWhitelist, so third-party clients (e.g. qRemote) authenticate with
+# qBittorrent while apps on the Umbrel network (Radarr, Sonarr, etc.) bypass auth.
+set_key WebUI ReverseProxySupportEnabled true
+set_key WebUI TrustedReverseProxiesList "${UMBREL_SUBNET}"
+set_key WebUI AuthSubnetWhitelist "${UMBREL_SUBNET}"
+set_key WebUI AuthSubnetWhitelistEnabled true
+set_key WebUI HostHeaderValidation false
+
+# As of v4.6.1, qBittorrent has no default password and prints a temporary one to the logs instead.
+# Set the legacy 'adminadmin' password unless a password already exists. The app description
+# encourages users to change it.
+if ! grep --quiet '^Password_PBKDF2=' "${QBITTORRENT_CONF_FILE}"; then
+	echo "Writing default password adminadmin to qBittorrent.conf"
+	set_key WebUI Password_PBKDF2 '"@ByteArray(gTzqQHUv3A1X43tLaAhaJQ==:ZBCIBA4honNZ7H66xdEoHpqBC/Vvwj17ZCjQKARSK78ScJWDMdWSfxezHG536UekAL/zpRn571MXCfhtdqiArA==)"'
+fi
+
+touch "${CONFIGURED_FLAG}"
+
+echo "Starting qBittorrent..."
+"${UMBREL_ROOT}/scripts/app" compose "${APP_ID}" start server
+
+# Restart *arr apps so they configure qBittorrent as their download client
+apps=("radarr" "sonarr" "lidarr" "readarr" "prowlarr")
+installed_apps=$("${UMBREL_ROOT}/scripts/app" ls-installed)
+
+for app in "${apps[@]}"; do
+	if echo "${installed_apps}" | grep --quiet "${app}"; then
+		# Restart in the background so all apps restart in parallel and qBittorrent is already listed as installed
+		"${UMBREL_ROOT}/scripts/app" restart "${app}" &
+	fi
+done
