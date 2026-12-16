@@ -6,7 +6,7 @@ folderAccess:
   # This exact id keeps users' existing Downloads choice
   - id: umbrel-downloads
     name: Downloads
-    note: qBittorrent's download folder, available in qui at /downloads. Turn on Local Filesystem Access for the instance in qui to use orphan scan, cross-seed hardlinks and MediaInfo.
+    note: qBittorrent's download folder, available in qui at /downloads. Turn on Local file access for the instance in qui to use orphan scan, cross-seed hardlinks and MediaInfo.
     mounts:
       - service: web
         targetPath: /downloads
@@ -31,7 +31,7 @@ description: >-
 
   - qui uses qBittorrent from this app store, which accepts incoming peer connections. Add it as an instance with the host http://qbittorrent_server_1:8080 and your qBittorrent username and password (admin / adminadmin unless you changed it).
 
-  - Your Umbrel Downloads folder is available in qui at /downloads, the same path qBittorrent uses. Turn on Local Filesystem Access in the instance settings to use orphan scan, cross-seed hardlinks and MediaInfo.
+  - Your Umbrel Downloads folder is available in qui at /downloads, the same path qBittorrent uses. Turn on Local file access in the instance settings to use orphan scan, cross-seed hardlinks and MediaInfo.
 
   - Other apps on your Umbrel, such as autobrr, Sonarr and Radarr, can reach qui at http://andreiborisov-qui_web_1:7476 for the client proxy or cross-seed webhooks.
 releaseNotes: |-
