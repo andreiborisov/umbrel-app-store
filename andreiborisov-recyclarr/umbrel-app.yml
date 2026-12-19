@@ -1,0 +1,75 @@
+manifestVersion: 1
+id: andreiborisov-recyclarr
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services:
+      - server
+    default: UTC
+    note: Time zone for Recyclarr's daily sync schedule.
+category: media
+name: Recyclarr
+version: "9.2.0"
+tagline: Sync TRaSH Guides to Sonarr and Radarr
+icon: https://recyclarr.dev/img/recyclarr.png
+description: >-
+  Recyclarr keeps Sonarr and Radarr aligned with the TRaSH Guides. It syncs quality profiles, custom formats, quality definitions, and media naming, then repeats that sync on a schedule so guide updates land without copying settings by hand.
+
+
+  🛠️ SET-UP INSTRUCTIONS
+
+
+  - Sign in with the username and password shown on this app page.
+
+  - On first start, Recyclarr downloads the TRaSH Guides. That can take a few minutes.
+
+  - Add Sonarr at http://sonarr_server_1:8989 and Radarr at http://radarr_server_1:7878, using each app's API key from Settings → General.
+
+  - Instances added only in the web UI store the connection. Quality profiles and custom formats still come from YAML. Add those files in Files → Apps → Recyclarr, in the config folder. Recyclarr reloads YAML about once a minute.
+
+  - YAML, sync state, and instances you add stay in Recyclarr's app data, so they remain in place across app updates.
+releaseNotes: |-
+  Added
+  - CLI: sync --format json prints the sync results as JSON for scripts, and list commands accept --format tsv (#1106)
+
+  Changed
+  - Web UI: Overview lists instances that need attention above the rest and can sync all instances. Overview and Sync results sum up the page in one line under the title
+  - Web UI: Text uses the Recursive typeface
+  - Web UI: Links to the documentation in server warnings and errors show the page title, such as "v9.0 upgrade guide", instead of a raw address
+  - API: Diagnostics and problems list documentation pages in a new links member; message text no longer contains their address
+  - CLI: With --raw, errors and warnings print to stderr instead of mixing into the TSV output
+
+  Deprecated
+  - CLI: --raw on list commands; use --format tsv instead. It will be removed in the next major release
+
+  Fixed
+  - Web UI: After signing in over plain HTTP at an address other than localhost, syncing and every other change failed with "Browser requests that change data must come from the Recyclarr web UI" (#1107)
+
+  Security
+  - Server: Over plain HTTP, the check that stops pages on other sites from signing a visitor's browser in, or from changing data through it in no-auth mode, did not apply
+
+  Full release notes are available at https://github.com/recyclarr/recyclarr/releases/tag/v9.2.0
+
+developer: Recyclarr
+website: https://recyclarr.dev
+dependencies: []
+repo: https://github.com/recyclarr/recyclarr
+support: https://github.com/recyclarr/recyclarr/issues
+
+port: 7982
+gallery:
+  - https://raw.githubusercontent.com/recyclarr/recyclarr/v9.2.0/.github/assets/web-ui-overview.webp
+  - https://raw.githubusercontent.com/recyclarr/recyclarr/v9.2.0/.github/assets/sync-preview.webp
+path: ""
+
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+
+backupIgnore:
+  # Re-downloadable TRaSH Guide data and server logs
+  - data/recyclarr-data/*
+
+submitter: Andrei Borisov
+submission: https://github.com/recyclarr/recyclarr

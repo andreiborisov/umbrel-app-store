@@ -1,0 +1,29 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: andreiborisov-recyclarr_server_1
+      APP_PORT: 7982
+
+  server:
+    image: ghcr.io/recyclarr/recyclarr:9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: UTC
+      RECYCLARR_CONFIG_DIR: /config
+      RECYCLARR_STATE_DIR: /state
+      RECYCLARR_DATA_DIR: /data
+      RECYCLARR_API_KEY: ${APP_ANDREIBORISOV_RECYCLARR_API_KEY}
+      RECYCLARR_AUTH_USERNAME: admin
+      # Umbrel shows this password on the app page (deterministicPassword)
+      RECYCLARR_AUTH_PASSWORD: ${APP_PASSWORD}
+    volumes:
+      # YAML config, including files added in Files, survives app updates
+      - ${APP_DATA_DIR}/data/config:/config
+      # Sync state, server.db, and instances added in the web UI
+      - ${APP_DATA_DIR}/data/state:/state
+      # Regenerable TRaSH Guide downloads and logs
+      - ${APP_DATA_DIR}/data/recyclarr-data:/data
