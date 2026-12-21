@@ -1,0 +1,53 @@
+manifestVersion: 1
+id: andreiborisov-dashbrr
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services:
+      - web
+    default: UTC
+    note: Time zone for the times dashbrr shows.
+category: media
+name: dashbrr
+version: "0.9.0"
+tagline: A dashboard for your media apps
+icon: https://raw.githubusercontent.com/autobrr/dashbrr/v0.9.0/web/public/pwa-512x512.png
+description: >-
+  dashbrr is a dashboard for the media apps on your Umbrel, from the team behind autobrr.
+  It watches the services it supports and shows their queues, health and activity in one place.
+
+
+  🛠️ SET-UP INSTRUCTIONS
+
+
+  - On first launch, create your dashbrr account. That first account is the only one dashbrr allows. Use a username of 3 to 32 characters, an email address, and a password of at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.
+
+  - Add each app with its address on your Umbrel and that app's API key. Use the addresses below. The address you open in a browser goes through Umbrel's login, which dashbrr cannot use.
+
+  - Sonarr is at http://sonarr_server_1:8989, Radarr at http://radarr_server_1:7878, Lidarr at http://lidarr_server_1:8686, Readarr at http://readarr_server_1:8787 and Prowlarr at http://prowlarr_server_1:9696. Their API keys are in Settings → General.
+
+  - Bazarr is at http://bazarr_server_1:6767, Overseerr at http://overseerr_server_1:5055, SABnzbd at http://sabnzbd_web_1:8080 and autobrr at http://autobrr_web_1:7474.
+
+  - qui from this app store is at http://andreiborisov-qui_web_1:7476. Jellyfin is at http://jellyfin_server_1:8096.
+
+  - Your account, services and dashboard stay in dashbrr's app data across app updates.
+releaseNotes: ""
+
+developer: autobrr
+website: https://github.com/autobrr/dashbrr
+dependencies: []
+repo: https://github.com/autobrr/dashbrr
+support: https://github.com/autobrr/dashbrr/issues
+
+port: 8280
+gallery:
+  - https://raw.githubusercontent.com/autobrr/dashbrr/v0.9.0/.github/assets/dashboard.png
+  - https://raw.githubusercontent.com/autobrr/dashbrr/v0.9.0/.github/assets/mobile.png
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: Andrei Borisov
+submission: https://github.com/autobrr/dashbrr

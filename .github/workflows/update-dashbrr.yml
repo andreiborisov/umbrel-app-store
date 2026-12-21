@@ -1,0 +1,147 @@
+name: Update dashbrr
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-dashbrr
+
+jobs:
+  update:
+    name: Update dashbrr
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update app files
+        id: update
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          REPO = "autobrr/dashbrr"
+          IMAGE = f"ghcr.io/{REPO}"
+          MANIFEST = Path("andreiborisov-dashbrr/umbrel-app.yml")
+          COMPOSE = Path("andreiborisov-dashbrr/docker-compose.yml")
+
+
+          def output(*command):
+              return subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
+
+
+          def replace_once(pattern, replacement, text):
+              text, count = re.subn(pattern, lambda _: replacement, text, flags=re.M)
+              if count != 1:
+                  raise SystemExit(f"Expected one match for {pattern!r}, found {count}")
+              return text
+
+
+          def exists(url):
+              try:
+                  urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30).close()
+                  return True
+              except urllib.error.HTTPError as error:
+                  if error.code == 404:
+                      return False
+                  raise
+
+
+          def release_notes(body, url):
+              summary = body.replace("\r\n", "\n")
+              summary = re.split(r"^(?:\*\*Full Changelog|## Docker images|## What to do next)", summary, flags=re.M)[0]
+              summary = re.sub(r"^## Changelog\n", "", summary, flags=re.M)
+              # Dependency bumps and CI notes are not useful on the app page
+              summary = re.sub(r"^### Other Changes\n(?:(?!^### ).*(?:\n|$))*", "", summary, flags=re.M)
+              # umbrelOS shows community app pages as plain text and never shows images
+              summary = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", summary)
+              summary = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", summary)
+              summary = re.sub(r"\*\*(.+?)\*\*", r"\1", summary)
+              summary = re.sub(r"`([^`]+)`", r"\1", summary)
+              summary = re.sub(r"^#+ ", "", summary, flags=re.M)
+
+              def clean_commit(match):
+                  message = re.sub(
+                      r"^(?:feat|fix|refactor|build|ci|docs|test|chore|perf|style)(?:\([^)]*\))?!?:\s*",
+                      "",
+                      match.group(1),
+                  )
+                  message = re.sub(r"\s*\(#\d+\)", "", message)
+                  message = re.sub(r"\s*\(@[^)]+\)", "", message)
+                  return f"* {message.strip()}"
+
+              summary = re.sub(r"^\* [0-9a-f]{7,40}:\s*(.+)$", clean_commit, summary, flags=re.M)
+              summary = re.sub(r"[ \t]+$", "", summary, flags=re.M)
+              summary = re.sub(r"\n{3,}", "\n\n", summary).strip()
+              return f"{summary}\n\nFull release notes are available at {url}".strip()
+
+
+          manifest = MANIFEST.read_text()
+          compose = COMPOSE.read_text()
+
+          # Packaging fixes add a suffix, e.g. 0.9.0-patch.1
+          current = tuple(map(int, re.search(r'^version: "(\d+)\.(\d+)\.(\d+)', manifest, re.M).groups()))
+
+          releases = {}
+          pages = json.loads(output("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"))
+          for release in (release for page in pages for release in page):
+              tag = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", release["tag_name"])
+              if tag and not release["draft"] and not release["prerelease"]:
+                  releases[tuple(map(int, tag.groups()))] = release
+
+          # Major versions need a manual update. Before 1.0, a minor bump can
+          # break an existing install, so those need a manual update too.
+          if current[0] == 0:
+              eligible = [version for version in releases if version[:2] == current[:2]]
+          else:
+              eligible = [version for version in releases if version[0] == current[0]]
+          if not eligible or max(eligible) <= current:
+              print(f"dashbrr {'.'.join(map(str, current))} is up to date")
+              raise SystemExit
+
+          release = releases[max(eligible)]
+          tag = release["tag_name"]
+          version = tag.removeprefix("v")
+
+          digest = json.loads(output("docker", "buildx", "imagetools", "inspect", f"{IMAGE}:{tag}", "--format", "{{json .Manifest}}"))["digest"]
+          compose = replace_once(rf"{re.escape(IMAGE)}:\S+@sha256:[0-9a-f]{{64}}$", f"{IMAGE}:{tag}@{digest}", compose)
+
+          manifest = replace_once(r"^version: .*$", f'version: "{version}"', manifest)
+          assets = rf"https://raw\.githubusercontent\.com/{REPO}/v[^/\s]+/(\S+)"
+          for match in list(re.finditer(assets, manifest)):
+              url = f"https://raw.githubusercontent.com/{REPO}/{tag}/{match[1]}"
+              if exists(url):
+                  manifest = manifest.replace(match[0], url)
+              else:
+                  print(f"::warning file={MANIFEST}::{match[1]} is missing in {tag}, keeping {match[0]}")
+
+          notes = release_notes(release["body"] or "", release["html_url"])
+          notes = "\n".join(f"  {line}".rstrip() for line in notes.split("\n"))
+          manifest = replace_once(r"^releaseNotes:.*\n(?:(?:[ \t].*)?\n)*", f"releaseNotes: |-\n{notes}\n\n", manifest)
+
+          COMPOSE.write_text(compose)
+          MANIFEST.write_text(manifest)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as file:
+              file.write(f"version={version}\n")
+
+      - name: Commit and push
+        if: steps.update.outputs.version
+        env:
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "⬆️ Update dashbrr to $VERSION" -- andreiborisov-dashbrr
+          git push

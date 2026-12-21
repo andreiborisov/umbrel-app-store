@@ -1,0 +1,26 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: andreiborisov-dashbrr_web_1
+      APP_PORT: 8080
+
+  web:
+    image: ghcr.io/autobrr/dashbrr:v0.9.0@sha256:80ff5f546487893502e8e8bcde233c87fb7a5c25f8531b280670dcca22d54b69
+    user: "1000:1000"
+    restart: on-failure
+    # dashbrr closes its HTTP server and SQLite database on SIGTERM
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: UTC
+      # The image leaves Gin in debug mode unless this is set
+      GIN_MODE: release
+      # SQLite keeps the account and services in one file. dashbrr also writes
+      # config.toml and sessions.json beside it, so the whole directory persists.
+      DASHBRR__DB_TYPE: sqlite
+      DASHBRR__DB_PATH: /config/dashbrr.db
+      DASHBRR__CONFIG_PATH: /config/config.toml
+      DASHBRR__LISTEN_ADDR: 0.0.0.0:8080
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
