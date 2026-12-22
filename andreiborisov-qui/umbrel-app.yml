@@ -12,9 +12,9 @@ folderAccess:
         targetPath: /downloads
 category: media
 name: qui
-version: "1.39.0"
+version: "1.40.0"
 tagline: A fast, modern web UI for qBittorrent
-icon: https://raw.githubusercontent.com/autobrr/qui/v1.39.0/web/public/icon.png
+icon: https://raw.githubusercontent.com/autobrr/qui/v1.40.0/web/public/icon.png
 description: >-
   qui is a fast web interface for qBittorrent from the team behind autobrr.
   Manage one or many qBittorrent instances from a single responsive dashboard that stays quick even with tens of thousands of torrents.
@@ -36,19 +36,19 @@ description: >-
   - Other apps on your Umbrel, such as autobrr, Sonarr and Radarr, can reach qui at http://andreiborisov-qui_web_1:7476 for the client proxy or cross-seed webhooks.
 releaseNotes: |-
   Highlights
-  - Faster across large libraries. In a 50,000-torrent benchmark, filtering for running torrents took 81% less time. Searching, sorting, live logs, automations, and scans also take less work and memory.
+  - More consistent automations. On qBittorrent 5.1+, tracker patterns check every tracker in previews and runs, and Remove with files (preserve cross-seeds) deletes shared files when a run removes a whole group. Group conditions now work on Auto management, Export, and Transfer rules, so preview tracker and group workflows again.
 
-  - Per-instance Global workflows. Choose All instances, Only selected, or All except selected, and use Instance in conditions and scores under one schedule.
+  - Safer orphan scan auto-cleanup. Auto-cleanup now checks Max Files Threshold against every orphan file found instead of the trimmed preview, waiting for review above the limit.
 
-  - Clearer cross-seed outcomes. New Library Scan and RSS results show which copies are seeding, still checking, or paused. For stopped copies with new local hardlinks made by qui, you can see an estimate of the space needed for recovery when file and piece details are available.
+  - Add Torrent and search fixes. Clicking outside a Category or Tags list on desktop closes only the list, keeping your Add Torrent form. Refused duplicates name the existing torrent, and search finds full names when a word starts with `-` or `!`.
 
-  - Faster installed web app launches. In a simulated slow mobile launch, the cached app layout appeared in 246 ms instead of 2.4 seconds. Brief connection drops no longer clear the app's cache or force a reload.
+  - Cancelled Transfers release held torrents. Cancelling a Transfer releases its torrent even after a restart or cleanup timeout. After a timeout, check the log for leftover files.
 
-  - Private tracker safeguards for MCP. MCP clients now get temporary hash stand-ins that expire on restart, empty torrent comments, and links cut after the host. They also cannot add trackers or peers.
+  - Immediate client proxy updates. Proxied deletes, file priorities, preferences, stops, and tracker edits now show in qui at once. Proxied stops and tracker edits also restart the Unregistered wait.
 
-  - Fixes and polish. A single-row desktop status bar, saving the first tracker customization, season-pack and movie-sequel matching fixes, gzipped Client proxy syncs, and intact literal placeholders in External Programs.
+  - Fixes and polish. Sync retries on qBittorrent before 5.3 for automations, backups, Select all, and the partial pool, less cross-seed memory on large file lists, preview errors on unreadable instances, accurate file priorities after failed writes, workflow badge and sidebar fixes, and auto-cleanup fields in the API reference.
 
-  Full release notes are available at https://github.com/autobrr/qui/releases/tag/v1.39.0
+  Full release notes are available at https://github.com/autobrr/qui/releases/tag/v1.40.0
 
 developer: autobrr
 website: https://getqui.com
@@ -59,7 +59,7 @@ support: https://github.com/autobrr/qui/issues
 
 port: 7476
 gallery:
-  - https://raw.githubusercontent.com/autobrr/qui/v1.39.0/documentation/static/img/qui-hero.webp
+  - https://raw.githubusercontent.com/autobrr/qui/v1.40.0/documentation/static/img/qui-hero.webp
 path: ""
 
 defaultUsername: ""
