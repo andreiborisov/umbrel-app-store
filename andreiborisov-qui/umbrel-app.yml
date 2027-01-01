@@ -12,9 +12,9 @@ folderAccess:
         targetPath: /downloads
 category: media
 name: qui
-version: "1.40.0"
+version: "1.41.0"
 tagline: A fast, modern web UI for qBittorrent
-icon: https://raw.githubusercontent.com/autobrr/qui/v1.40.0/web/public/icon.png
+icon: https://raw.githubusercontent.com/autobrr/qui/v1.41.0/web/public/icon.png
 description: >-
   qui is a fast web interface for qBittorrent from the team behind autobrr.
   Manage one or many qBittorrent instances from a single responsive dashboard that stays quick even with tens of thousands of torrents.
@@ -36,19 +36,19 @@ description: >-
   - Other apps on your Umbrel, such as autobrr, Sonarr and Radarr, can reach qui at http://andreiborisov-qui_web_1:7476 for the client proxy or cross-seed webhooks.
 releaseNotes: |-
   Highlights
-  - More consistent automations. On qBittorrent 5.1+, tracker patterns check every tracker in previews and runs, and Remove with files (preserve cross-seeds) deletes shared files when a run removes a whole group. Group conditions now work on Auto management, Export, and Transfer rules, so preview tracker and group workflows again.
+  - Safer backups and restores. Only successful backups count toward the number you keep. qui blocks restores from failed, canceled or unfinished backups and from backups that lost their torrent list.
 
-  - Safer orphan scan auto-cleanup. Auto-cleanup now checks Max Files Threshold against every orphan file found instead of the trimmed preview, waiting for review above the limit.
+  - One Library Scan across several instances. Run or schedule a cross-seed scan with a shared search limit and track progress for each instance. If one goes offline, the scan continues on the others.
 
-  - Add Torrent and search fixes. Clicking outside a Category or Tags list on desktop closes only the list, keeping your Add Torrent form. Refused duplicates name the existing torrent, and search finds full names when a word starts with `-` or `!`.
+  - See every URL for a tracker. Select an entry in Edit Tracker URL to see how many torrents use it, or convert all HTTP URLs to HTTPS at once. You can also remove a single URL from one torrent in the Trackers tab.
 
-  - Cancelled Transfers release held torrents. Cancelling a Transfer releases its torrent even after a restart or cleanup timeout. After a timeout, check the log for leftover files.
+  - Copy torrent IDs and infohashes separately. Choose the qBittorrent ID, v1 infohash or v2 infohash for one or more torrents. Existing Copy Hash shortcuts now use Copy Info Hash v1.
 
-  - Immediate client proxy updates. Proxied deletes, file priorities, preferences, stops, and tracker edits now show in qui at once. Proxied stops and tracker edits also restart the Unregistered wait.
+  - Open more qui tabs over plain HTTP. After 30 seconds in the background, torrent tabs free up connections so new pages can load.
 
-  - Fixes and polish. Sync retries on qBittorrent before 5.3 for automations, backups, Select all, and the partial pool, less cross-seed memory on large file lists, preview errors on unreadable instances, accurate file priorities after failed writes, workflow badge and sidebar fixes, and auto-cleanup fields in the API reference.
+  - Fixes and polish. Create categories in Add New Torrent, install qui as an app behind a forward-auth proxy, and see path conflicts in cross-seed search and history.
 
-  Full release notes are available at https://github.com/autobrr/qui/releases/tag/v1.40.0
+  Full release notes are available at https://github.com/autobrr/qui/releases/tag/v1.41.0
 
 developer: autobrr
 website: https://getqui.com
@@ -59,7 +59,7 @@ support: https://github.com/autobrr/qui/issues
 
 port: 7476
 gallery:
-  - https://raw.githubusercontent.com/autobrr/qui/v1.40.0/documentation/static/img/qui-hero.webp
+  - https://raw.githubusercontent.com/autobrr/qui/v1.41.0/documentation/static/img/qui-hero.webp
 path: ""
 
 defaultUsername: ""
